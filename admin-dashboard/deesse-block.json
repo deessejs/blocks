@@ -1,0 +1,51 @@
+{
+  "$schema": "https://app.deessejs.com/schema/block/v1.json",
+  "formatVersion": 1,
+  "name": "admin-dashboard",
+  "version": "0.1.0",
+  "description": "Adds the DeesseJS Admin Dashboard route and integrates the Admin plugin with the host runtime and stylesheet.",
+  "provides": [],
+  "install": {
+    "packages": [],
+    "files": [
+      {
+        "from": "files/admin-route/page.tsx",
+        "to": {
+          "packagePath": "apps/web",
+          "path": "src/app/(deesse)/admin/[[...slug]]/page.tsx"
+        }
+      }
+    ],
+    "integrations": [
+      {
+        "target": {
+          "packagePath": "packages/deessejs",
+          "path": "src/runtime.ts"
+        },
+        "operations": [
+          {
+            "type": "registerRuntimePlugin",
+            "importPath": "deesse/plugins/admin",
+            "exportName": "admin"
+          }
+        ]
+      },
+      {
+        "target": {
+          "packagePath": "apps/web",
+          "path": "src/app/globals.css"
+        },
+        "operations": [
+          {
+            "type": "addCssImport",
+            "importPath": "deesse/plugins/admin/styles.css"
+          }
+        ]
+      }
+    ],
+    "manualSteps": [
+      "Generate and review any Admin authentication schema changes required by the installed DeesseJS version, then create and apply a reviewed migration.",
+      "Configure an administrator through the host application's operator workflow."
+    ]
+  }
+}
