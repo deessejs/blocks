@@ -1,0 +1,121 @@
+name: Fumadocs workspace app
+
+on:
+  pull_request:
+    paths:
+      - "fumadocs/**"
+      - ".github/workflows/fumadocs-workspace-app.yml"
+  push:
+    branches: [main]
+    paths:
+      - "fumadocs/**"
+      - ".github/workflows/fumadocs-workspace-app.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fumadocs-workspace-app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  install-build-routes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/checkout@v5
+        with:
+          repository: deessejs/deessejs
+          ref: 9345359ed
+          path: cli-source
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11.0.0
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: cli-source/pnpm-lock.yaml
+
+      - name: Build the pinned CLI PR commit
+        working-directory: cli-source
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec turbo build --filter=@deessejs/cli
+
+      - name: Create default and custom pnpm workspaces
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in docs handbook; do
+            project="$RUNNER_TEMP/fumadocs-$name"
+            mkdir -p "$project/apps"
+            cat > "$project/package.json" <<'EOF'
+          {"name":"fumadocs-smoke","private":true,"packageManager":"pnpm@11.0.0"}
+          EOF
+            cat > "$project/pnpm-workspace.yaml" <<'EOF'
+          packages:
+            - 'apps/*'
+          allowBuilds:
+            esbuild: true
+            sharp: true
+            unrs-resolver: true
+          EOF
+            echo "FUMADOCS_${name^^}=$project" >> "$GITHUB_ENV"
+          done
+
+      - name: Add and install the default app
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$FUMADOCS_DOCS"
+          node "$GITHUB_WORKSPACE/cli-source/apps/cli/dist/index.js" block add "$GITHUB_WORKSPACE/fumadocs" --yes --install
+          test -f pnpm-lock.yaml
+          test "$(node -p "require('./apps/docs/package.json').name")" = docs
+
+      - name: Add and install the custom app
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$FUMADOCS_HANDBOOK"
+          node "$GITHUB_WORKSPACE/cli-source/apps/cli/dist/index.js" block add "$GITHUB_WORKSPACE/fumadocs" --name handbook --yes --install
+          test -f pnpm-lock.yaml
+          test "$(node -p "require('./apps/handbook/package.json').name")" = handbook
+
+      - name: Type-check and build both apps
+        shell: bash
+        run: |
+          set -euo pipefail
+          pnpm --dir "$FUMADOCS_DOCS/apps/docs" run type-check
+          pnpm --dir "$FUMADOCS_DOCS/apps/docs" run build
+          pnpm --dir "$FUMADOCS_HANDBOOK/apps/handbook" run type-check
+          pnpm --dir "$FUMADOCS_HANDBOOK/apps/handbook" run build
+
+      - name: Verify docs, search, and LLM routes
+        shell: bash
+        run: |
+          set -euo pipefail
+          check_routes() {
+            local app_dir="$1"
+            local port="$2"
+            pnpm --dir "$app_dir" exec next start --port "$port" > "$RUNNER_TEMP/next-$port.log" 2>&1 &
+            local server_pid=$!
+            trap 'kill "$server_pid" 2>/dev/null || true' RETURN
+            for attempt in $(seq 1 60); do
+              if curl -fsS "http://127.0.0.1:$port/docs" > /dev/null; then break; fi
+              sleep 2
+            done
+            curl -fsS "http://127.0.0.1:$port/docs" | grep -q 'Hello World'
+            curl -fsS "http://127.0.0.1:$port/api/search?query=docs" > /dev/null
+            curl -fsS "http://127.0.0.1:$port/llms.txt" | grep -q 'Hello World'
+            curl -fsS "http://127.0.0.1:$port/llms-full.txt" | grep -q 'Hello World'
+            kill "$server_pid"
+            wait "$server_pid" || true
+            trap - RETURN
+          }
+          check_routes "$FUMADOCS_DOCS/apps/docs" 4173
+          check_routes "$FUMADOCS_HANDBOOK/apps/handbook" 4174

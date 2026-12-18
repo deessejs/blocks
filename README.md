@@ -10,3 +10,4 @@ Blocks are source artifacts. They do not need to be npm packages; package manife
 
 - [Admin Dashboard](./admin-dashboard/README.md): mounts the shared DeesseJS Admin interface at `/admin` and integrates it with the host runtime and stylesheet.
 - [Upstash Redis](./upstash-redis/README.md): adds an Upstash Redis-backed cache package.
+- [Fumadocs](./fumadocs/README.md): adds a standalone documentation app to a pnpm workspace (requires CLI workspace-app support).
