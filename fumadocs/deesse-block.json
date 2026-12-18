@@ -1,0 +1,211 @@
+{
+  "$schema": "https://app.deessejs.com/schema/block/v1.json",
+  "formatVersion": 1,
+  "name": "fumadocs",
+  "version": "0.1.0",
+  "description": "Adds a standalone Fumadocs documentation app to a pnpm workspace.",
+  "provides": [],
+  "install": {
+    "packages": [],
+    "workspaceApp": {
+      "id": "fumadocs",
+      "root": "apps",
+      "defaultName": "docs"
+    },
+    "files": [
+      {
+        "from": "files/.env.example",
+        "to": {
+          "workspaceApp": "fumadocs",
+          "path": ".env.example"
+        }
+      },
+      {
+        "from": "files/.gitignore",
+        "to": {
+          "workspaceApp": "fumadocs",
+          "path": ".gitignore"
+        }
+      },
+      {
+        "from": "files/content/docs/index.mdx",
+        "to": {
+          "workspaceApp": "fumadocs",
+          "path": "content/docs/index.mdx"
+        }
+      },
+      {
+        "from": "files/content/docs/test.mdx",
+        "to": {
+          "workspaceApp": "fumadocs",
+          "path": "content/docs/test.mdx"
+        }
+      },
+      {
+        "from": "files/next.config.mjs",
+        "to": {
+          "workspaceApp": "fumadocs",
+          "path": "next.config.mjs"
+        }
+      },
+      {
+        "from": "files/package.json",
+        "to": {
+          "workspaceApp": "fumadocs",
+          "path": "package.json"
+        }
+      },
+      {
+        "from": "files/postcss.config.mjs",
+        "to": {
+          "workspaceApp": "fumadocs",
+          "path": "postcss.config.mjs"
+        }
+      },
+      {
+        "from": "files/proxy.ts",
+        "to": {
+          "workspaceApp": "fumadocs",
+          "path": "proxy.ts"
+        }
+      },
+      {
+        "from": "files/source.config.ts",
+        "to": {
+          "workspaceApp": "fumadocs",
+          "path": "source.config.ts"
+        }
+      },
+      {
+        "from": "files/src/app/(home)/layout.tsx",
+        "to": {
+          "workspaceApp": "fumadocs",
+          "path": "src/app/(home)/layout.tsx"
+        }
+      },
+      {
+        "from": "files/src/app/(home)/page.tsx",
+        "to": {
+          "workspaceApp": "fumadocs",
+          "path": "src/app/(home)/page.tsx"
+        }
+      },
+      {
+        "from": "files/src/app/api/search/route.ts",
+        "to": {
+          "workspaceApp": "fumadocs",
+          "path": "src/app/api/search/route.ts"
+        }
+      },
+      {
+        "from": "files/src/app/docs/[[...slug]]/page.tsx",
+        "to": {
+          "workspaceApp": "fumadocs",
+          "path": "src/app/docs/[[...slug]]/page.tsx"
+        }
+      },
+      {
+        "from": "files/src/app/docs/layout.tsx",
+        "to": {
+          "workspaceApp": "fumadocs",
+          "path": "src/app/docs/layout.tsx"
+        }
+      },
+      {
+        "from": "files/src/app/global.css",
+        "to": {
+          "workspaceApp": "fumadocs",
+          "path": "src/app/global.css"
+        }
+      },
+      {
+        "from": "files/src/app/layout.tsx",
+        "to": {
+          "workspaceApp": "fumadocs",
+          "path": "src/app/layout.tsx"
+        }
+      },
+      {
+        "from": "files/src/app/llms-full.txt/route.ts",
+        "to": {
+          "workspaceApp": "fumadocs",
+          "path": "src/app/llms-full.txt/route.ts"
+        }
+      },
+      {
+        "from": "files/src/app/llms.mdx/docs/[[...slug]]/route.ts",
+        "to": {
+          "workspaceApp": "fumadocs",
+          "path": "src/app/llms.mdx/docs/[[...slug]]/route.ts"
+        }
+      },
+      {
+        "from": "files/src/app/llms.txt/route.ts",
+        "to": {
+          "workspaceApp": "fumadocs",
+          "path": "src/app/llms.txt/route.ts"
+        }
+      },
+      {
+        "from": "files/src/app/og/docs/[...slug]/route.tsx",
+        "to": {
+          "workspaceApp": "fumadocs",
+          "path": "src/app/og/docs/[...slug]/route.tsx"
+        }
+      },
+      {
+        "from": "files/src/app/page.tsx",
+        "to": {
+          "workspaceApp": "fumadocs",
+          "path": "src/app/page.tsx"
+        }
+      },
+      {
+        "from": "files/src/components/mdx.tsx",
+        "to": {
+          "workspaceApp": "fumadocs",
+          "path": "src/components/mdx.tsx"
+        }
+      },
+      {
+        "from": "files/src/lib/cn.ts",
+        "to": {
+          "workspaceApp": "fumadocs",
+          "path": "src/lib/cn.ts"
+        }
+      },
+      {
+        "from": "files/src/lib/layout.shared.tsx",
+        "to": {
+          "workspaceApp": "fumadocs",
+          "path": "src/lib/layout.shared.tsx"
+        }
+      },
+      {
+        "from": "files/src/lib/shared.ts",
+        "to": {
+          "workspaceApp": "fumadocs",
+          "path": "src/lib/shared.ts"
+        }
+      },
+      {
+        "from": "files/src/lib/source.ts",
+        "to": {
+          "workspaceApp": "fumadocs",
+          "path": "src/lib/source.ts"
+        }
+      },
+      {
+        "from": "files/tsconfig.json",
+        "to": {
+          "workspaceApp": "fumadocs",
+          "path": "tsconfig.json"
+        }
+      }
+    ],
+    "manualSteps": [
+      "Run pnpm install from the workspace root if dependencies were not installed by the CLI.",
+      "Deploy as a Next.js project with apps/<name> as the project root."
+    ]
+  }
+}
