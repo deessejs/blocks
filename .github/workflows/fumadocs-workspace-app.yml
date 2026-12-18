@@ -28,7 +28,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: deessejs/deessejs
-          ref: 9345359ed53f6ce0c300cb8240a0fe120826794a
+          ref: 29298f9dd494da0860cf96613ed1955d9d4351ca
           path: cli-source
 
       - uses: pnpm/action-setup@v6
